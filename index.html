@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>¡Felices 5 Meses, Mi Amor! 💖</title>
+    <style>
+        :root {
+            --pink-bg: #ffe4e1;
+            --pink-main: #ff6b8b;
+            --pink-dark: #d8436c;
+            --gold: #ffd700;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, var(--pink-bg) 0%, #fff0f5 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: #4a4a4a;
+            overflow-x: hidden;
+        }
+
+        h1 {
+            color: var(--pink-dark);
+            margin-bottom: 5px;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        .subtitle {
+            font-size: 1.1rem;
+            color: var(--pink-main);
+            margin-bottom: 35px;
+            font-weight: bold;
+        }
+
+        /* Máquina Tragaperras */
+        .slot-machine {
+            background: white;
+            border: 8px solid var(--pink-main);
+            border-radius: 30px;
+            padding: 25px;
+            box-shadow: 0 15px 30px rgba(216, 67, 108, 0.2);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+            background-image: radial-gradient(circle at 20% 20%, #fff 0%, #fff5f7 100%);
+        }
+
+        .reels-container {
+            display: flex;
+            gap: 15px;
+            background: #fff0f5;
+            padding: 15px;
+            border-radius: 20px;
+            border: 3px solid #fbc4d0;
+            margin-bottom: 25px;
+        }
+
+        .reel {
+            width: 80px;
+            height: 100px;
+            background: white;
+            border-radius: 12px;
+            border: 2px solid var(--pink-main);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            box-shadow: inset 0 0 15px rgba(0,0,0,0.1);
+            transition: transform 0.1s ease;
+        }
+
+        /* Animación de giro */
+        .spinning {
+            animation: blur 0.1s infinite linear;
+        }
+
+        @keyframes blur {
+            0% { filter: blur(0px); transform: scaleY(1); }
+            50% { filter: blur(4px); transform: scaleY(0.9); }
+            100% { filter: blur(0px); transform: scaleY(1); }
+        }
+
+        .btn-spin {
+            background: linear-gradient(to bottom, var(--pink-main), var(--pink-dark));
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.3rem;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 6px 0 #b52b4e, 0 10px 20px rgba(0,0,0,0.15);
+            transition: all 0.1s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn-spin:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 #b52b4e, 0 4px 10px rgba(0,0,0,0.15);
+        }
+
+        .btn-spin:disabled {
+            background: #ccc;
+            box-shadow: none;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Modales / Ventanas de Premio */
+        .overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.5);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+            padding: 20px;
+        }
+
+        .modal {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            max-width: 450px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            position: relative;
+            animation: popUp 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border: 5px solid var(--gold);
+        }
+
+        @keyframes popUp {
+            from { transform: scale(0.7); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .modal h2 { color: var(--pink-dark); margin-top: 0; }
+        .modal p { line-height: 1.6; font-size: 1.1rem; white-space: pre-line; }
+        .modal img, .modal video { max-width: 100%; max-height: 250px; border-radius: 10px; margin-top: 15px; border: 3px solid var(--pink-bg); }
+
+        .btn-close {
+            background: var(--pink-main);
+            color: white;
+            border: none;
+            padding: 10px 25px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+            margin-top: 20px;
+        }
+
+        #confetti-canvas {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 9;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>🎰 ¡La Ruleta de Nuestro Amor! 🎰</h1>
+    <div class="subtitle">5 Meses Juntos 💕</div>
+
+    <!-- Elementos de audio cargados en segundo plano automáticamente -->
+    <audio id="bg-music" src="musica.mp3" loop></audio>
+    <audio id="win-sound" src="victoria.mp3"></audio>
+    <audio id="lose-sound" src="perdida.mp3"></audio>
+
+    <!-- Estructura de la máquina -->
+    <div class="slot-machine">
+        <div class="reels-container">
+            <div class="reel" id="reel1">❤️</div>
+            <div class="reel" id="reel2">📸</div>
+            <div class="reel" id="reel3">😂</div>
+        </div>
+        <button class="btn-spin" id="spin-btn" onclick="spin()">¡Girar!</button>
+    </div>
+
+    <!-- Ventana Emergente de Premios -->
+    <div class="overlay" id="modal-overlay">
+        <div class="modal" id="modal-content">
+            <h2 id="modal-title">¡Premio!</h2>
+            <div id="modal-body"></div>
+            <button class="btn-close" onclick="closeModal()">Continuar jugando</button>
+        </div>
+    </div>
+
+    <!-- Efecto visual de partículas -->
+    <canvas id="confetti-canvas"></canvas>
+
+    <script>
+        const symbols = ['❤️', '😂', '📸', '🔥'];
+        
+        let premiosGanados = {
+            '❤️': false,
+            '😂': false,
+            '📸': false,
+            '🔥': false
+        };
+
+        // CONTENIDOS DE LOS PREMIOS
+        const contenidos = {
+            '❤️': {
+                titulo: "💌 Una Carta Especial Para Ti",
+                texto: "A ras de tu boca aprendí a respirar...\nCinco meses pueden parecer poco tiempo en el calendario, pero en el corazón se sienten como toda una vida llena de felicidad.\n\nGracias por ser mi refugio, mi risa y mi mejor decisión. ¡Te amo con toda mi alma!"
+            },
+            '😂': {
+                titulo: "🤪 Una Broma Solo Para Ti",
+                texto: "— Amor, dime algo que me vuelva loca...\n\n— Acabo de pasar por donde trapeaste. 😂\n\n— ¡Hijo de tu pinche madre!"
+            },
+            '📸': {
+                titulo: "📸 Nuestro Momento Favorito",
+                texto: "¡Mira esta foto! Me encanta recordar este día a tu lado.",
+                imagen: "nosotros.jpg" 
+            },
+            '🔥': {
+                titulo: "🔥 Solo Para Tus Ojos",
+                texto: "Un recuerdo especial de lo mucho que me encantas...",
+                video: "privado.mp4" 
+            }
+        };
+
+        function spin() {
+            const btn = document.getElementById('spin-btn');
+            btn.disabled = true;
+
+            // Inicia la música de fondo automáticamente al interactuar
+            const bgMusic = document.getElementById('bg-music');
+            if (bgMusic && bgMusic.paused) {
+                bgMusic.play().catch(e => console.log("Esperando interacción para audio"));
+            }
+
+            const r1 = document.getElementById('reel1');
+            const r2 = document.getElementById('reel2');
+            const r3 = document.getElementById('reel3');
+            r1.classList.add('spinning');
+            r2.classList.add('spinning');
+            r3.classList.add('spinning');
+
+            let final1, final2, final3;
+            let premiosDisponibles = Object.keys(premiosGanados).filter(key => !premiosGanados[key]);
+
+            // Probabilidad del ~30% de ganar si quedan premios libres
+            let esGanador = Math.random() < 0.3 && premiosDisponibles.length > 0;
+
+            if (esGanador) {
+                let premioElegido = premiosDisponibles[Math.floor(Math.random() * premiosDisponibles.length)];
+                final1 = premioElegido;
+                final2 = premioElegido;
+                final3 = premioElegido;
+                premiosGanados[premioElegido] = true; 
+            } else {
+                final1 = symbols[Math.floor(Math.random() * symbols.length)];
+                final2 = symbols[Math.floor(Math.random() * symbols.length)];
+                final3 = symbols[Math.floor(Math.random() * symbols.length)];
+                
+                if (final1 === final2 && final2 === final3) {
+                    final3 = symbols[(symbols.indexOf(final3) + 1) % symbols.length];
+                }
+            }
+
+            setTimeout(() => { r1.classList.remove('spinning'); r1.textContent = final1; }, 800);
+            setTimeout(() => { r2.classList.remove('spinning'); r2.textContent = final2; }, 1400);
+            setTimeout(() => { 
+                r3.classList.remove('spinning'); 
+                r3.textContent = final3; 
+                
+                evaluarResultado(final1, final2, final3);
+                btn.disabled = false;
+            }, 2000);
+        }
+
+        function evaluarResultado(f1, f2, f3) {
+            if (f1 === f2 && f2 === f3) {
+                reproducirAudio('win-sound');
+                lanzarConfeti();
+                
+                const datosPremio = contenidos[f1];
+                mostrarModal(datosPremio.titulo, datosPremio.texto, datosPremio.imagen, datosPremio.video);
+            } else {
+                reproducirAudio('lose-sound');
+                mostrarModal("💔 ¡Casi!", "Los rodillos no coinciden esta vez, ¡pero no te rindas!\nVuelve a intentarlo, tu novio te preparó sorpresas hermosas.", null, null);
+            }
+        }
+
+        function reproducirAudio(id) {
+            const sound = document.getElementById(id);
+            if(sound && sound.readyState >= 1) {
+                sound.currentTime = 0;
+                sound.play().catch(e => console.log("Falta archivo de audio local"));
+            }
+        }
+
+        function mostrarModal(titulo, texto, imagenSrc, videoSrc) {
+            document.getElementById('modal-title').textContent = titulo;
+            const body = document.getElementById('modal-body');
+            body.innerHTML = `<p>${texto}</p>`;
+            
+            if (imagenSrc) {
+                body.innerHTML += `<br><img src="${imagenSrc}" alt="Foto de premio" onerror="this.style.display='none';">`;
+            }
+
+            if (videoSrc) {
+                body.innerHTML += `<br><video src="${videoSrc}" controls autoplay></video>`;
+            }
+
+            document.getElementById('modal-overlay').style.display = 'flex';
+        }
+
+        function closeModal() {
+            document.getElementById('modal-overlay').style.display = 'none';
+            
+            // Pausar el video si se cierra el modal
+            const modalVideo = document.querySelector('#modal-body video');
+            if(modalVideo) modalVideo.pause();
+
+            detenerConfeti();
+        }
+
+        // --- SISTEMA DE CONFETI ---
+        const canvas = document.getElementById("confetti-canvas");
+        const ctx = canvas.getContext("2d");
+        let particles = [];
+        let animationFrameId;
+
+        function lanzarConfeti() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            particles = [];
+            for (let i = 0; i < 100; i++) {
+                particles.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height - canvas.height,
+                    r: Math.random() * 6 + 4,
+                    color: `hsl(${Math.random() * 360}, 100%, 70%)`,
+                    tilt: Math.random() * 10 - 5,
+                    speed: Math.random() * 3 + 2
+                });
+            }
+            animarConfeti();
+        }
+
+        function animarConfeti() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            let vivos = false;
+            particles.forEach((p) => {
+                p.y += p.speed;
+                p.x += Math.sin(p.y / 20);
+                if (p.y < canvas.height) vivos = true;
+                
+                ctx.beginPath();
+                ctx.lineWidth = p.r;
+                ctx.strokeStyle = p.color;
+                ctx.moveTo(p.x + p.tilt + p.r / 2, p.y);
+                ctx.lineTo(p.x + p.tilt, p.y + p.tilt + p.r / 2);
+                ctx.stroke();
+            });
+            if (vivos) animationFrameId = requestAnimationFrame(animarConfeti);
+        }
+
+        function detenerConfeti() {
+            cancelAnimationFrame(animationFrameId);
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+    </script>
+</body>
+</html>
